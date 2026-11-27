@@ -416,6 +416,80 @@ export default function PedidosPage() {
   const [selectedPedido, setSelectedPedido] =
     useState<PedidoUsuario | null>(null);
 
+  const [reciboLoadingId, setReciboLoadingId] =
+    useState<string | null>(null);
+
+  const [reciboError, setReciboError] =
+    useState("");
+
+  async function abrirReciboPDF(
+    pedido: PedidoUsuario,
+  ) {
+    if (pedido.estado !== "entregado") {
+      return;
+    }
+
+    try {
+      setReciboLoadingId(pedido.id);
+      setReciboError("");
+
+      if (!user) {
+        throw new Error(
+          "Debes iniciar sesión para consultar el recibo.",
+        );
+      }
+
+      const token = await user.getIdToken();
+      const response = await fetch(
+        `/api/pedidos/${encodeURIComponent(pedido.id)}/recibo`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          cache: "no-store",
+        },
+      );
+
+      if (!response.ok) {
+        let message =
+          "No fue posible generar el recibo PDF.";
+
+        try {
+          const result = await response.json();
+          message = result?.message || message;
+        } catch {
+          // La respuesta no era JSON.
+        }
+
+        throw new Error(message);
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 60_000);
+    } catch (err) {
+      setReciboError(
+        err instanceof Error
+          ? err.message
+          : "No fue posible generar el recibo PDF.",
+      );
+    } finally {
+      setReciboLoadingId(null);
+    }
+  }
+
   useEffect(() => {
     let cancelled = false;
 
@@ -962,11 +1036,10 @@ export default function PedidosPage() {
 
                       <button
                         type="button"
-                        onClick={() =>
-                          setSelectedPedido(
-                            pedido,
-                          )
-                        }
+                        onClick={() => {
+                          setSelectedPedido(pedido);
+                          setReciboError("");
+                        }}
                         className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--primary)] px-4 py-2.5 text-sm font-semibold text-[var(--primary)] transition hover:bg-[var(--secondary)]"
                       >
                         <FileText size={16} />
@@ -1300,7 +1373,34 @@ export default function PedidosPage() {
                 </div>
               </div>
 
-              <div className="flex justify-end border-t border-[var(--border)] pt-4">
+              {reciboError && (
+                <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  {reciboError}
+                </p>
+              )}
+
+              <div className="flex flex-col-reverse gap-3 border-t border-[var(--border)] pt-4 sm:flex-row sm:items-center sm:justify-end">
+                {selectedPedido.estado === "entregado" ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void abrirReciboPDF(selectedPedido)
+                    }
+                    disabled={reciboLoadingId === selectedPedido.id}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-[var(--primary)] transition hover:bg-[var(--secondary)] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <FileText size={16} />
+
+                    {reciboLoadingId === selectedPedido.id
+                      ? "Generando PDF..."
+                      : "Ver recibo PDF"}
+                  </button>
+                ) : (
+                  <p className="text-center text-xs text-[var(--muted)] sm:mr-2 sm:text-right">
+                    El recibo PDF estará disponible cuando el pedido sea entregado.
+                  </p>
+                )}
+
                 <button
                   type="button"
                   onClick={() =>

@@ -302,6 +302,44 @@ function wrapText(
   return lines.length ? lines : [""];
 }
 
+function fitText(
+  text: string,
+  font: PDFFont,
+  size: number,
+  maxWidth: number,
+) {
+  const clean = cleanText(text);
+  const ellipsis = "...";
+
+  if (
+    font.widthOfTextAtSize(
+      clean,
+      size,
+    ) <= maxWidth
+  ) {
+    return clean;
+  }
+
+  let truncated = clean;
+
+  while (
+    truncated.length > 0 &&
+    font.widthOfTextAtSize(
+      `${truncated}${ellipsis}`,
+      size,
+    ) > maxWidth
+  ) {
+    truncated = truncated.slice(
+      0,
+      -1,
+    );
+  }
+
+  return truncated
+    ? `${truncated}${ellipsis}`
+    : ellipsis;
+}
+
 function drawText(
   page: PDFPage,
   text: string,
@@ -405,6 +443,10 @@ function drawHeader(
   bold: PDFFont,
   regular: PDFFont,
 ) {
+  const headerMetaRight =
+    PAGE_WIDTH - MARGIN_X;
+  const headerMetaWidth = 150;
+
   drawText(
     page,
     "CANASTAS VERDES",
@@ -425,22 +467,32 @@ function drawHeader(
     GRAY,
   );
 
-  drawText(
+  drawRightText(
     page,
-    `Pedido #${data.id}`,
-    PAGE_WIDTH - MARGIN_X - 150,
+    fitText(
+      `Pedido #${data.id}`,
+      bold,
+      11,
+      headerMetaWidth,
+    ),
+    headerMetaRight,
     PAGE_HEIGHT - 62,
     bold,
     11,
     DARK,
   );
 
-  drawText(
+  drawRightText(
     page,
-    `Estado: ${cleanText(
-      data.pedido.estado,
-    )}`,
-    PAGE_WIDTH - MARGIN_X - 150,
+    fitText(
+      `Estado: ${cleanText(
+        data.pedido.estado,
+      )}`,
+      regular,
+      9,
+      headerMetaWidth,
+    ),
+    headerMetaRight,
     PAGE_HEIGHT - 80,
     regular,
     9,
@@ -484,7 +536,7 @@ function drawCompletedStamp(
 
   drawText(
     page,
-    "✓ VENTA COMPLETADA",
+    "VENTA COMPLETADA",
     x + 14,
     y + 27,
     bold,
@@ -501,6 +553,8 @@ function drawCompletedStamp(
     8,
     DARK,
   );
+
+  return y;
 }
 
 function drawFooter(
@@ -844,15 +898,23 @@ export async function generarPDFReparto(
     data.pedido.estado ===
       "entregado";
 
+  let y = PAGE_HEIGHT - 120;
+
   if (ventaCompletada) {
-    drawCompletedStamp(
-      page,
-      bold,
+    const completedStampBottom =
+      drawCompletedStamp(
+        page,
+        bold,
+      );
+
+    // El sello queda en la columna derecha del encabezado. Reservamos
+    // su espacio antes de dibujar las tarjetas CLIENTE / ENTREGA para
+    // que ninguna tarjeta pueda quedar por debajo del recuadro.
+    y = Math.min(
+      PAGE_HEIGHT - 120,
+      completedStampBottom - 18,
     );
   }
-
-  let y =
-    PAGE_HEIGHT - 120;
 
   /*
    * =====================================================
@@ -1387,10 +1449,15 @@ export async function generarPDFReparto(
    * =====================================================
    */
 
-  if (
-    y - 125 <
-    MARGIN_BOTTOM
-  ) {
+  const costsHeight = data.pago ? 178 : 130;
+  const costsTopGap = 18;
+  const contentBottom = MARGIN_BOTTOM + 12;
+  const costsBottom =
+    y -
+    costsTopGap -
+    costsHeight;
+
+  if (costsBottom < contentBottom) {
     page = addPage(pdf);
 
     drawHeader(
@@ -1404,7 +1471,7 @@ export async function generarPDFReparto(
       PAGE_HEIGHT - 120;
   }
 
-  y -= 18;
+  y -= costsTopGap;
 
   const costsWidth = 250;
 
@@ -1412,8 +1479,6 @@ export async function generarPDFReparto(
     PAGE_WIDTH -
     MARGIN_X -
     costsWidth;
-
-  const costsHeight = data.pago ? 178 : 130;
 
   drawBox(
     page,

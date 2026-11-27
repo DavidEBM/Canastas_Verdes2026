@@ -171,7 +171,23 @@ El contenido se guarda en `contenidoSitio`. El documento `siteMeta` centraliza `
 
 En **Conócenos** se añadieron secciones editables sobre productores, fincas, productos y **Misión y Visión**, además de los valores existentes.
 
+### 27-11-2026 — Corrección de generación de recibos PDF
 
+Se corrigió el error `500` (`PDF_ERROR`) que impedía generar recibos de pedidos entregados. La causa era el carácter `✓` usado en el sello de venta completada: las fuentes estándar Helvetica de `pdf-lib` no pueden codificarlo.
+
+La solución reemplaza ese carácter por texto compatible y aplica al generador común utilizado por:
+
+- `/api/repartos/[id]/pdf`, utilizado desde **Repartos** por administradores y repartidores.
+- `/api/pedidos/[id]/recibo`, utilizado desde el flujo de pedidos de los consumidores y para la consulta digital del recibo mediante `formato=json`.
+
+Se añadieron pruebas para recibos de domicilio y recogida con firma textual en `apps/web/src/lib/repartos/pdf.test.ts`. Las pruebas, el typecheck y el build de producción fueron validados correctamente.
+
+En `/pedidos`, el consumidor puede abrir **Detalles del pedido** y usar **Ver recibo PDF** para sus pedidos entregados. La solicitud conserva la autenticación del usuario y abre el documento PDF en una pestaña nueva.
+
+También se ajustó la maquetación del PDF para reservar el espacio real del resumen de costos cuando existe información de pago, evitando que el recuadro invada el pie de página. Los identificadores largos del pedido se ajustan al ancho disponible del encabezado.
+
+
+El sello de venta completada ahora reserva su espacio antes de las tarjetas de cliente y entrega, evitando que el recuadro invada la tarjeta de entrega.
 
 ---
 
@@ -380,6 +396,13 @@ Las imágenes se guardan como objetos con `url`, `publicId` y `alt`. El carrusel
 4. Se crea el pedido.
 5. El administrador revisa y asigna la operación.
 6. El sistema genera recibo cuando corresponde.
+
+### Recibos y documentos PDF
+
+- El administrador puede abrir el recibo desde una tarjeta de **Repartos**.
+- El consumidor consulta el recibo asociado a su pedido desde **Detalles del pedido** mediante el botón **Ver recibo PDF**; la versión digital utiliza `/recibo/[id]` y `formato=json`.
+- La descarga o visualización PDF utiliza el generador compartido `apps/web/src/lib/repartos/pdf.ts`.
+- Los recibos PDF incluyen datos del pedido, productos, costos, entrega, pago, firma cuando existe y un código QR de verificación.
 
 ### Estados de pedido
 
