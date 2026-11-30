@@ -4,7 +4,7 @@ Este manual explica el uso operativo del sitio y del dashboard administrativo. E
 
 ## 1. Acceso y seguridad
 
-1. Abra [canastas-verdes2026.vercel.app](https://canastas-verdes2026.vercel.app).
+1. Abra [canastas-verdes.vercel.app](https://canastas-verdes.vercel.app).
 2. Seleccione **Iniciar sesión**.
 3. Ingrese el correo y contraseña de una cuenta administrativa registrada en Firebase Authentication.
 4. Abra **Dashboard** desde la navegación principal.

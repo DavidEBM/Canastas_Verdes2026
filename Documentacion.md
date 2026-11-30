@@ -18,7 +18,7 @@
 
 - **Repositorio:** `DavidEBM/Canastas_Verdes2026`
 - **Rama de referencia:** `main`
-- **Aplicación publicada:** <https://canastas-verdes2026.vercel.app>
+- **Aplicación publicada:** <https://canastas-verdes.vercel.app>
 - **Frontend y API:** Vercel con Next.js App Router.
 - **Autenticación y datos:** Firebase Authentication y Cloud Firestore.
 - **Archivos multimedia:** Cloudinary y Firebase Storage, según el flujo.
@@ -532,7 +532,7 @@ El proyecto está preparado para Vercel. Antes de desplegar:
 
 La URL de producción documentada es:
 
-<https://canastas-verdes2026.vercel.app>
+<https://canastas-verdes.vercel.app>
 
 ---
 

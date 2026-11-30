@@ -7,7 +7,10 @@ import {
 } from "pdf-lib";
 
 import QRCode from "qrcode";
-import { getReceiptUrl } from "@/lib/recibos/url";
+import {
+  getDefaultPublicAppUrl,
+  getReceiptUrl,
+} from "@/lib/recibos/url";
 
 interface ProductoPedido {
   productoId: string;
@@ -845,7 +848,7 @@ export async function generarPDFReparto(
 
   const baseUrl =
     options?.baseUrl ||
-    "https://canastas-verdes2026.vercel.app";
+    getDefaultPublicAppUrl();
 
   const verificationUrl = getReceiptUrl(
     baseUrl,

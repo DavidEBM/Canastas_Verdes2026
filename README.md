@@ -6,7 +6,7 @@ Aplicación web para la comercialización y operación de canastas y productos f
 
 - **Repositorio:** [DavidEBM/Canastas_Verdes2026](https://github.com/DavidEBM/Canastas_Verdes2026)
 - **Rama principal:** `main`
-- **Aplicación de producción:** [canastas-verdes2026.vercel.app](https://canastas-verdes2026.vercel.app)
+- **Aplicación de producción:** [canastas-verdes.vercel.app](https://canastas-verdes.vercel.app)
 - **Proveedor de frontend y API:** Vercel
 - **Backend administrado:** Firebase Authentication, Cloud Firestore y Firebase Storage
 - **Imágenes y multimedia:** Cloudinary y Firebase Storage, según el flujo utilizado
@@ -98,6 +98,7 @@ Las variables públicas de Firebase se pueden exponer al navegador porque forman
 | `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | Bucket de imágenes | Sí |
 | `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Mensajería Firebase | Sí |
 | `NEXT_PUBLIC_FIREBASE_APP_ID` | Identificador de la aplicación Firebase | Sí |
+| `NEXT_PUBLIC_APP_URL` | URL pública canónica para recibos y códigos QR | Sí |
 | `FIREBASE_PROJECT_ID` | Proyecto para Firebase Admin | Sí |
 | `FIREBASE_CLIENT_EMAIL` | Cuenta de servicio Firebase Admin | Sí |
 | `FIREBASE_PRIVATE_KEY` | Clave privada de la cuenta de servicio | Sí |
